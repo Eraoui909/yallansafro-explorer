@@ -6,6 +6,8 @@ export {
   httpPatch,
   httpDelete,
   setTokenProvider,
+  setRefreshTokenHandler,
+  setOnAuthFailed,
   type RequestOptions,
 } from "./client";
 

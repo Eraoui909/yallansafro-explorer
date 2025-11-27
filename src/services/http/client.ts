@@ -66,6 +66,23 @@ export function setTokenProvider(provider?: TokenProvider) {
   depsRef.tokenProvider = provider;
 }
 
+/**
+ * Configure an optional auth refresh handler.
+ * When set, 401 responses will trigger a guarded refresh flow and retry once.
+ */
+export function setRefreshTokenHandler(
+  handler?: () => string | null | undefined | Promise<string | null | undefined>,
+) {
+  depsRef.refreshToken = handler;
+}
+
+/**
+ * Optional callback invoked when auth ultimately fails (e.g., after refresh fails).
+ */
+export function setOnAuthFailed(handler?: () => void) {
+  depsRef.onAuthFailed = handler;
+}
+
 export type RequestOptions = AxiosRequestConfig & {
   /**
    * When true (default), unwraps standard API envelope { data, meta } and returns data.

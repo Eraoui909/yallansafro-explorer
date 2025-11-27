@@ -5,6 +5,7 @@ const EnvSchema = z.object({
   VITE_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
   VITE_ENABLE_HTTP_LOGS: z.coerce.boolean().default(false),
   VITE_HTTP_WITH_CREDENTIALS: z.coerce.boolean().default(false),
+  VITE_HTTP_REVIVE_DATES: z.coerce.boolean().default(false),
   VITE_AUTH_HEADER: z.string().min(1).default("Authorization"),
 });
 
@@ -24,6 +25,7 @@ export const appConfig = Object.freeze({
   requestTimeoutMs: e.VITE_REQUEST_TIMEOUT_MS,
   enableHttpLogs: e.VITE_ENABLE_HTTP_LOGS,
   httpWithCredentials: e.VITE_HTTP_WITH_CREDENTIALS,
+  httpReviveDates: e.VITE_HTTP_REVIVE_DATES,
   authHeader: e.VITE_AUTH_HEADER,
 } as const);
 
@@ -36,6 +38,7 @@ if (appConfig.enableHttpLogs) {
     apiBaseUrl: appConfig.apiBaseUrl,
     requestTimeoutMs: appConfig.requestTimeoutMs,
     httpWithCredentials: appConfig.httpWithCredentials,
+    httpReviveDates: appConfig.httpReviveDates,
     authHeader: appConfig.authHeader,
   });
 }
