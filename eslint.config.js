@@ -23,4 +23,24 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Forbid axios imports outside the HTTP layer
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "axios",
+          message: "Do not import axios directly. Use src/services/http/client.ts helpers instead.",
+        },
+      ],
+    },
+  },
+  // Allow axios within the HTTP layer
+  {
+    files: ["src/services/http/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
 );
