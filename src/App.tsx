@@ -13,6 +13,9 @@ import TravelBuilder from "./pages/TravelBuilder";
 import NotFound from "./pages/NotFound";
 import AgencyDashboard from "./component/pages/AgencyDashboard";
 import GuideDashboard from "./component/pages/GuideDashboard";
+import ProtectedRoute from "@/components/routing/ProtectedRoute";
+import Forbidden from "./pages/Forbidden";
+import { ROLES } from "@/constants/roles";
 
 const queryClient = new QueryClient();
 
@@ -28,10 +31,39 @@ const App = () => (
           <Route path="/trips/:id" element={<TripDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/agency-dashboard" element={<AgencyDashboard />} />
-          <Route path="/guide-dashboard" element={<GuideDashboard />} />
-          <Route path="/travel-builder" element={<TravelBuilder />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute roles={[ROLES.ROLE_ADMIN]}>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agency-dashboard"
+            element={
+              <ProtectedRoute roles={[ROLES.AGENCY]}>
+                <AgencyDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/guide-dashboard"
+            element={
+              <ProtectedRoute roles={[ROLES.GUIDE]}>
+                <GuideDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/travel-builder"
+            element={
+              <ProtectedRoute roles={[ROLES.TRAVELER]}>
+                <TravelBuilder />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/403" element={<Forbidden />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

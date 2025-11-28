@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,8 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +23,7 @@ const Login = () => {
     try {
       await login(username, password, "Bearer");
       toast.success("Signed in successfully");
-      navigate("/");
+      navigate(from || "/", { replace: true });
     } catch (err: any) {
       const msg =
         (err && typeof err === "object" && "message" in err ? (err as any).message : String(err)) ||
