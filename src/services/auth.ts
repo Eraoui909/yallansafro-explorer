@@ -28,7 +28,7 @@ export function setAuthToken(token: string, scheme: string = "Bearer"): void {
   try {
     if (authHeaderValue) {
       window.localStorage?.setItem(AUTH_HEADER_STORAGE_KEY, authHeaderValue);
-    } else {
+    } else { 
       window.localStorage?.removeItem(AUTH_HEADER_STORAGE_KEY);
     }
   } catch {}
