@@ -47,7 +47,7 @@ function mapStatusToCategory(status?: number): AppErrorCategory {
  * - otherwise, returns undefined and caller will fallback
  */
 function extractApiErrorPayload(data: unknown):
-  | { code?: string; message?: string; details?: unknown }
+  | { code?: string; message?: string; details?: string }
   | undefined {
   if (!data || typeof data !== "object") return undefined;
 
@@ -57,14 +57,14 @@ function extractApiErrorPayload(data: unknown):
     return {
       code: typeof err.code === "string" ? err.code : undefined,
       message: typeof err.message === "string" ? err.message : undefined,
-      details: "details" in err ? err.details : undefined,
+      details: typeof err.detail === "string" ? err.detail : undefined
     };
   }
 
   return {
-    code: typeof maybeObj.code === "string" ? maybeObj.code : undefined,
+    code: typeof maybeObj.status === "string" ? maybeObj.status : undefined,
     message: typeof maybeObj.message === "string" ? maybeObj.message : undefined,
-    details: "details" in maybeObj ? (maybeObj as any).details : undefined,
+    details: typeof maybeObj.detail === "string" ? maybeObj.detail : undefined,
   };
 }
 
@@ -95,7 +95,7 @@ export function normalizeHttpError(error: unknown): AppError {
     const category = status ? mapStatusToCategory(status) : error.request ? "network" : "unknown";
 
     const message =
-      payload?.message ||
+      payload?.details || payload?.message ||
       error.message ||
       (status ? `HTTP ${status}` : "Network/Unknown error");
 

@@ -94,7 +94,7 @@ function getRolesFromClaims(claims: Record<string, unknown> | null): string[] {
     claims["auth"], // often a space-delimited string
     // Namespaced or custom can be added here if needed
   ];
-  console.log("candidates = " + candidates);
+
   for (const c of candidates) {
     const arr = toStringArray(c);
     if (arr.length) return arr.map((r) => r.toLowerCase());

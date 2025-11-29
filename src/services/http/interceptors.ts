@@ -258,6 +258,13 @@ export function setupInterceptors(instance: AxiosInstance, deps: InterceptorsDep
         }
       }
 
+      // If 401 and no refresh flow is configured (or not attempted), notify auth failure
+      if (isAxios && status === 401 && !shouldAttemptRefresh) {
+        try {
+          deps.onAuthFailed?.();
+        } catch {}
+      }
+
       // Normalize and reject all errors
       const appErr = normalizeHttpError(error);
       logError(appErr, error, duration);

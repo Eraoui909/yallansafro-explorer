@@ -1,3 +1,4 @@
+import { Role } from "@/constants/roles";
 import { setTokenProvider, httpPost } from "./http";
 
 /**
@@ -115,4 +116,31 @@ export async function login(username: string, password: string, scheme = "Bearer
   }
   setAuthToken(token, scheme);
   return res;
+}
+
+/**
+ * POST /register.
+ * then create the appropriate profile based on the role
+ * Returns the response body (envelope is unwrapped by default).
+ */
+export interface SignUpInput {
+  login: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phone: string;
+  role: Role;
+}
+
+/**
+ * POST /register with account information.
+ * Role is currently not sent to /register; use it for post-registration flows if needed.
+ */
+export async function signUp(payload: SignUpInput): Promise<void> {
+  const { login, firstName, lastName, email, password, phone } = payload;
+  return httpPost<
+    void,
+    { login: string; firstName: string; lastName: string; email: string; password: string; phone: string }
+  >("/register", { login, firstName, lastName, email, password, phone });
 }

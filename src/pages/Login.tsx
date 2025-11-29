@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Plane } from "lucide-react";
 import { login } from "@/services/auth";
 import { toast } from "@/components/ui/sonner";
+import { toUserMessage } from "@/services/http/error-messages";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -25,10 +26,7 @@ const Login = () => {
       toast.success("Signed in successfully");
       navigate(from || "/", { replace: true });
     } catch (err: any) {
-      const msg =
-        (err && typeof err === "object" && "message" in err ? (err as any).message : String(err)) ||
-        "Failed to sign in";
-      toast.error(msg);
+      toast.error(toUserMessage(err, "Failed to sign in"));
     } finally {
       setLoading(false);
     }

@@ -1,25 +1,73 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Plane, User, Building2, MapPin } from "lucide-react";
+import { ROLES, type Role } from "@/constants/roles";
+import { signUp } from "@/services/auth";
+import { toast } from "@/components/ui/sonner";
+import { toUserMessage } from "@/services/http/error-messages";
+
+type SignUpForm = {
+  login: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phone: string;
+  role: Role;
+};
 
 const Signup = () => {
-  const [formData, setFormData] = useState({
-    name: "",
+  const [formData, setFormData] = useState<SignUpForm>({
+    login: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmPassword: "",
-    role: "traveler",
+    phone: "",
+    role: ROLES.ROLE_TRAVELER,
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle signup logic here
-    console.log("Signup:", formData);
+
+    if (formData.password !== formData.confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    if (formData.password.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await signUp({
+        login: formData.login,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password,
+        phone: formData.phone,
+        role: formData.role,
+      });
+      toast.success("Account created. Please sign in.");
+      navigate("/login");
+    } catch (err: any) {
+      const msg = toUserMessage(err, "Failed to sign up");
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,10 +94,10 @@ const Signup = () => {
                 <Label>I want to join as:</Label>
                 <RadioGroup
                   value={formData.role}
-                  onValueChange={(value) => setFormData({ ...formData, role: value })}
+                  onValueChange={(value) => setFormData({ ...formData, role: value as Role })}
                 >
                   <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
-                    <RadioGroupItem value="traveler" id="traveler" />
+                    <RadioGroupItem value={ROLES.ROLE_TRAVELER} id="traveler" />
                     <Label htmlFor="traveler" className="flex items-center gap-2 cursor-pointer flex-1">
                       <User className="h-4 w-4" />
                       <div>
@@ -60,7 +108,7 @@ const Signup = () => {
                   </div>
 
                   <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
-                    <RadioGroupItem value="agency" id="agency" />
+                    <RadioGroupItem value={ROLES.ROLE_AGENCY} id="agency" />
                     <Label htmlFor="agency" className="flex items-center gap-2 cursor-pointer flex-1">
                       <Building2 className="h-4 w-4" />
                       <div>
@@ -71,7 +119,7 @@ const Signup = () => {
                   </div>
 
                   <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-muted/50">
-                    <RadioGroupItem value="guide" id="guide" />
+                    <RadioGroupItem value={ROLES.ROLE_GUIDE} id="guide" />
                     <Label htmlFor="guide" className="flex items-center gap-2 cursor-pointer flex-1">
                       <MapPin className="h-4 w-4" />
                       <div>
@@ -84,13 +132,37 @@ const Signup = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="login">Username</Label>
                 <Input
-                  id="name"
+                  id="login"
+                  type="text"
+                  placeholder="John"
+                  value={formData.login}
+                  onChange={(e) => setFormData({ ...formData, login: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="firstName">First Name</Label>
+                <Input
+                  id="firstName"
                   type="text"
                   placeholder="John Doe"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  value={formData.firstName}
+                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input
+                  id="lastName"
+                  type="text"
+                  placeholder="John Doe"
+                  value={formData.lastName}
+                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                   required
                 />
               </div>
@@ -100,7 +172,7 @@ const Signup = () => {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="your.email@example.com"
+                  placeholder="John.Doe@gmail.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
@@ -131,8 +203,20 @@ const Signup = () => {
                 />
               </div>
 
-              <Button type="submit" className="w-full">
-                Create Account
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="+212 678 000 000"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  required
+                />
+              </div>
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Creating account..." : "Create Account"}
               </Button>
             </form>
 
